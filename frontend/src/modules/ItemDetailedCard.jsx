@@ -6,14 +6,13 @@ import { getAllLoanStates } from "../services/api/loan_states"
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-    faCircleInfo,
-    faClockRotateLeft,
-    faPen,
-    faTrash
+    faCircleInfo
 } from "@fortawesome/free-solid-svg-icons";
 
 import HTMLLink from "../ui/HTMLLink";
 import Tag from "../ui/Tag";
+import ToolTip from "../ui/ToolTip";
+
 import MeatballsMenu from "../ui/MeatballsMenu";
 
 import {
@@ -29,15 +28,14 @@ import { notDevelopedFeature } from "../utils/devUtils";
  * @returns {JSX.Element}
  *
  */
+
 const ItemDetailedCard = ({
     id = null,
     item = null,
     isHighlighted = false,
     editExemplarFunction = null
-}) =>
-{
-    if(!editExemplarFunction)
-    {
+}) => {
+    if (!editExemplarFunction) {
         console.error("No function to edit an exemplar provided.");
         return;
     }
@@ -50,21 +48,19 @@ const ItemDetailedCard = ({
     /**
      * Fetches all loan states, to determine the correct loan to display on each exemplar.
      */
-    useEffect(() =>
-    {
-        const fetchLoanStates = async () =>
-        {
+    useEffect(() => {
+        const fetchLoanStates = async () => {
             setLoanStates(await getAllLoanStates());
         }
         fetchLoanStates();
     }, [])
-
     return (
         <div
             id={id}
             className={clsx(
                 "w-80 lg:w-[450px] p-4 rounded-md",
-                isHighlighted ? "bg-amber-300" : "bg-background"
+                isHighlighted ? "bg-amber-200" : "bg-background",
+                isHighlighted ? "border-t-3 border-amber-400" : ""
             )}
         >
             <div className="flex justify-end">
@@ -72,24 +68,24 @@ const ItemDetailedCard = ({
                     {
                         isLink: true,
                         label: t("event_history", { ns: "item" }),
-                        icon: faClockRotateLeft,
+                        icon: "history",
                         action: `${item.id}/event-history`
                     },
                     {
                         isLink: false,
                         label: t("edit_exemplar", { ns: "item" }),
-                        icon: faPen,
+                        icon: "edit",
                         action: () => editExemplarFunction(item)
                     },
                     {
                         isLink: false,
                         label: t("delete_exemplar", { ns: "item" }),
-                        icon: faTrash,
+                        icon: "delete",
                         action: () => notDevelopedFeature()
                     }
-                ]}/>
+                ]} />
             </div>
-            <div className="space-y-2">
+            <div className="relative space-y-2">
                 <p className="text-2xl">
                     {`${item.inventory_prefix}.${item.id}`}
                 </p>
@@ -108,7 +104,7 @@ const ItemDetailedCard = ({
 
                 <p>
                     {item.loan_state !== loanStates[0]?.name
-                        ? `${t("loaned_at", {ns: "misc" })} ${item.item_localization}`
+                        ? `${t("loaned_at", { ns: "misc" })} ${item.item_localization}`
                         : `${t("in", { ns: "misc" })} ${item.stocking_place}`
                     }
                 </p>
@@ -129,12 +125,7 @@ const ItemDetailedCard = ({
                     <span>{t("other_infos", { ns: "misc" })}</span>
                 </p>
 
-                <div
-                    className={clsx(
-                        "absolute w-5/6 max-w-72 lg:max-w-max bg-white border-2 border-black px-4 py-2 rounded-md z-50",
-                        !showExtraInfos && "hidden"
-                    )}
-                >
+                <ToolTip showExtraInfos={showExtraInfos}>
                     <p>{`${t("serial_number", { ns: "item" })} : ${item.serial_number}`}</p>
 
                     <p>{`${t("supplier", { ns: "item" })} : ${item.supplier}`}</p>
@@ -149,7 +140,7 @@ const ItemDetailedCard = ({
                         text={item.warranty_state}
                         color={setWarrantyTagColor(item.warranty_state)}
                     />
-                </div>
+                </ToolTip>
             </div>
 
             <div className="flex flex-1 flex-col sm:flex-row justify-center gap-2 mt-4">
@@ -158,6 +149,7 @@ const ItemDetailedCard = ({
                         to={"/"}
                         styleAsButton={true}
                         className={"basis-1/2"}
+                        title={t("return_loan", { ns: "item" })}
                     >
                         {t("return_loan", { ns: "item" })}
                     </HTMLLink>
@@ -166,6 +158,7 @@ const ItemDetailedCard = ({
                         to={"/"}
                         styleAsButton={true}
                         className={"basis-1/2"}
+                        title={t("add_loan", { ns: "item" })}
                     >
                         {t("add_loan", { ns: "item" })}
                     </HTMLLink>
@@ -175,6 +168,7 @@ const ItemDetailedCard = ({
                     to={"/"}
                     styleAsButton={true}
                     className={"basis-1/2"}
+                    title={t("add_control", { ns: "item" })}
                 >
                     {t("add_control", { ns: "item" })}
                 </HTMLLink>

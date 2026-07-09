@@ -6,7 +6,6 @@ import { faPen, faTrash } from "@fortawesome/free-solid-svg-icons";
 import ItemCommonForm from "../modules/ItemCommonForm";
 
 import Image from "../ui/Image";
-import Button from "../ui/Button";
 import MeatballsMenu from "../ui/MeatballsMenu";
 import Tag from "../ui/Tag";
 
@@ -20,45 +19,29 @@ import { notDevelopedFeature } from "../utils/devUtils";
  */
 const ItemCommonDetailedCard = ({
     itemCommon,
-    updateItemCommon = false
+    updateItemCommon = false,
+    setDisplayObjectForm = ()=>{}
 }) =>
 {
     // FIX : Multiselect not displaying the correct selected count when editing an object from the Home page.
 
     const { t } = useTranslation(["item", "misc"]);
 
-    const [isUpdated, setIsUpdated] = useState(updateItemCommon);
-
-    const handleObjectEditFormSubmit = (event) =>
-    {
-        event.preventDefault();
-
-        const formData = Object.fromEntries(new FormData(event.target).entries());
-        console.log(formData);
-
-        // ============================================== //
-        // Future POST request to backend will go here... //
-        // ============================================== //
-
-        setIsUpdated(false);
-    }
-
     return (
         <section>
-            {!isUpdated ? (
-                <div className="flex flex-col sm:flex-row justify-center w-min sm:w-fit gap-4 rounded-md mx-auto p-4 bg-background">
+                <div className="flex flex-col sm:flex-row justify-center w-200 h-180 gap-4 rounded-md mx-auto p-4 bg-background">
                     <div className="flex justify-end sm:justify-start sm:order-last w-[275px] sm:w-fit">
                         <MeatballsMenu actions={[
                             {
                                 isLink: false,
                                 label: t("edit_object", { ns: "item" }),
-                                icon: faPen,
-                                action: () => setIsUpdated((prev) => !prev)
+                                icon: "edit",
+                                action: () => setDisplayObjectForm(true)
                             },
                             {
                                 isLink: false,
                                 label: t("delete_object", { ns: "item" }),
-                                icon: faTrash,
+                                icon: "delete",
                                 action: () => notDevelopedFeature()
                             },
                         ]}/>
@@ -67,20 +50,12 @@ const ItemCommonDetailedCard = ({
                     <Image
                         src={itemCommon.image_url}
                         alt={itemCommon.name}
-                        size={275}
+                        size={325}
                     />
 
                     <div className="flex flex-col gap-2 sm:gap-4 max-w-96">
                         <p className="text-2xl">
                             {itemCommon.name}
-                        </p>
-
-                        <p className="mr-6">
-                            {itemCommon.description ??
-                                <i>
-                                    {t("no_description", { ns: "misc" })}
-                                </i>
-                            }
                         </p>
 
                         <p>
@@ -105,19 +80,17 @@ const ItemCommonDetailedCard = ({
                             )}
                         </p>
 
+                        <p className="mr-6">
+                            {itemCommon.description ??
+                                <i>
+                                    {t("no_description", { ns: "misc" })}
+                                </i>
+                            }
+                        </p>
+
                     </div>
 
                 </div>
-            ) : (
-                <form onSubmit={handleObjectEditFormSubmit}>
-                    <ItemCommonForm
-                        itemCommon={itemCommon}
-                        endCancelButton={true}
-                        submitButton={true}
-                        cancelButtonOnClickFunction={() => setIsUpdated((prev) => !prev)}
-                    />
-                </form>
-            )}
         </section>
     )
 }

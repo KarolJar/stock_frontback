@@ -6,14 +6,18 @@ import { getItemCommon } from "../services/api/items";
 
 import ItemCommonDetailedCard from "../modules/ItemCommonDetailedCard";
 import ItemDetailedCard from "../modules/ItemDetailedCard";
+import ItemCommonForm from "../modules/ItemCommonForm";
 import ItemForm from "../modules/ItemForm";
 
-import Button from "../ui/Button";
-import Link from "../ui/HTMLLink";
 import Heading from "../ui/Heading";
 import Loading from "../ui/Loading";
+import HTMLLink from "../ui/HTMLLink";
+
+import { Button } from "@orif-informatique/react-components-library";
 
 import { jumpToAnchor } from "../utils/jumpToAnchor";
+
+import "../style.css"
 
 /**
  * Page where we display the details of an item common and its items.
@@ -21,8 +25,7 @@ import { jumpToAnchor } from "../utils/jumpToAnchor";
  * @returns {JSX.Element}
  *
  */
-const ItemCommonDetails = () =>
-{
+const ItemCommonDetails = () => {
     const { t } = useTranslation(["item", "misc", "titles"]);
 
     const { itemCommonId, itemId } = useParams();
@@ -35,6 +38,8 @@ const ItemCommonDetails = () =>
     const [isLoading, setIsLoading] = useState(true);
 
     const [displayExemplarForm, setDisplayExemplarForm] = useState(false);
+    const [displayObjectForm, setDisplayObjectForm] = useState(false);
+
     const [exemplarFormData, setExemplarFormData] = useState(null)
 
     const [itemCommon, setItemCommon] = useState({});
@@ -42,10 +47,8 @@ const ItemCommonDetails = () =>
     /**
      * Fetches itemComment data on mount.
      */
-    useEffect(() =>
-    {
-        const fetchItemCommonData = async () =>
-        {
+    useEffect(() => {
+        const fetchItemCommonData = async () => {
             const data = await getItemCommon(parseInt(itemCommonId));
             setItemCommon(data);
         };
@@ -57,13 +60,11 @@ const ItemCommonDetails = () =>
     /**
      * Checks if an exemplar is being edited from another page (via url).
      */
-    useEffect(() =>
-    {
-        if(isExemplarAddMode)
+    useEffect(() => {
+        if (isExemplarAddMode)
             setDisplayExemplarForm(true);
 
-        else if(itemId && isExemplarEditMode)
-        {
+        else if (itemId && isExemplarEditMode) {
             const exemplarData = itemCommon.items?.find(item => item.id === parseInt(itemId));
             editExemplar(exemplarData);
         }
@@ -72,9 +73,8 @@ const ItemCommonDetails = () =>
     /**
      * Scrolls to the exemplar when one is clicked from the home page.
      */
-    useEffect(() =>
-    {
-        if(itemId && itemCommon.items)
+    useEffect(() => {
+        if (itemId && itemCommon.items)
             jumpToAnchor(itemId);
     }, [itemCommon])
 
@@ -85,8 +85,7 @@ const ItemCommonDetails = () =>
      * @returns {void}
      *
      */
-    const cancelForm = () =>
-    {
+    const cancelForm = () => {
         setDisplayExemplarForm(false);
         setExemplarFormData(null)
     }
@@ -100,9 +99,8 @@ const ItemCommonDetails = () =>
      * @returns {void}
      *
      */
-    const editExemplar = async (exemplarData) =>
-    {
-        if(displayExemplarForm) await cancelForm();
+    const editExemplar = async (exemplarData) => {
+        if (displayExemplarForm) await cancelForm();
         setDisplayExemplarForm(true);
         setExemplarFormData(exemplarData);
     }
@@ -115,8 +113,7 @@ const ItemCommonDetails = () =>
      * @returns {void}
      *
      */
-    const handleNewExemplarFormSubmit = (event) =>
-    {
+    const handleNewExemplarFormSubmit = (event) => {
         event.preventDefault();
 
         const formData = Object.fromEntries(new FormData(event.target).entries());
@@ -139,80 +136,86 @@ const ItemCommonDetails = () =>
     }, [displayExemplarForm]);
 
     return (
-        <>
+        <div className="overflow-show mb-50">
             <Heading
                 headingLevel={1}
                 title={t("item_common_details", { ns: "titles" })}
             />
 
-            <Link
-                to={"/"}
-                styleAsButton={true}
-                className={"block w-fit mx-auto my-4"}
-            >
-                {t("back_to_list", { ns: "buttons" })}
-            </Link>
-
             {isLoading ?
                 <Loading />
-            :
+                :
                 <>
-                    <ItemCommonDetailedCard
-                        itemCommon={itemCommon}
-                        updateItemCommon={isObjectEditMode}
-                    />
-
                     {displayExemplarForm && (
                         <>
-                            <div id="exemplar-form">
-                                <Heading
-                                    headingLevel={2}
-                                    title={exemplarFormData
-                                        ? t("edit_exemplar", { ns: "item" })
-                                        : t("add_exemplar", { ns: "item" })
-                                    }
-                                />
-                            </div>
 
                             <form onSubmit={handleNewExemplarFormSubmit}>
                                 <ItemForm
+                                    title={exemplarFormData
+                                        ? t("edit_exemplar", { ns: "item" })
+                                        : t("add_exemplar", { ns: "item" })}
                                     item={exemplarFormData}
                                     startCancelButton={true}
                                     endCancelButton={true}
                                     submitButton={true}
-                                    cancelButtonOnClickFunction={cancelForm}
+                                    cancelButtononClick={cancelForm}
                                 />
                             </form>
                         </>
                     )}
-
-                    <Heading
-                        headingLevel={2}
-                        title={t("exemplars", { ns: "item" })}
-                    />
-
-                    {!displayExemplarForm && (
-                        <Button
-                            label={t("add_exemplar", { ns: "item" })}
-                            onClickFunction={() => setDisplayExemplarForm(true)}
-                            className={"block w-fit mx-auto"}
-                        />
-                    )}
-
-                    <div className="flex flex-wrap justify-center gap-4 p-4">
-                        {itemCommon.items?.map(item =>
-                            <ItemDetailedCard
-                                key={item.id}
-                                id={item.id}
-                                item={item}
-                                isHighlighted={item.id === parseInt(itemId)}
-                                editExemplarFunction={editExemplar}
+                    <div className="appear flex flex-row justify-center">
+                        <div className="flex flex-col">
+                            <HTMLLink
+                                to={"/"}
+                                styleAsButton={true}
+                                className={"block w-fit my-4"}
+                                icon="arrow-left"
+                                title={t("back_to_list", { ns: "buttons" })}
+                            >
+                                {t("back_to_list", { ns: "buttons" })}
+                            </HTMLLink>
+                            <ItemCommonDetailedCard
+                                setDisplayObjectForm={setDisplayObjectForm}
+                                itemCommon={itemCommon}
+                                updateItemCommon={isObjectEditMode}
                             />
-                        )}
+                        </div>
+                        <div className="flex flex-col gap-4">
+                            <Heading
+                                headingLevel={2}
+                                title={t("exemplars", { ns: "item" })}
+                            />
+                            <Button
+                                label={t("add_exemplar", { ns: "item" })}
+                                onClick={() => setDisplayExemplarForm(true)}
+                                icon="plus"
+                                className={"block w-fit mx-auto"}
+                            />
+                            <div className="appear flex flex-row h-150 w-80 flex-wrap justify-center gap-4 p-4 overflow-y-scroll overflow-x-hide">
+                                {itemCommon.items?.map(item =>
+                                    <ItemDetailedCard
+                                        key={item.id}
+                                        id={item.id}
+                                        item={item}
+                                        isHighlighted={item.id === parseInt(itemId)}
+                                        editExemplarFunction={editExemplar}
+                                    />
+                                )}
+                            </div>
+                        </div>
                     </div>
+                    {displayObjectForm &&
+                        <ItemCommonForm
+                            itemCommon={itemCommon}
+                            endCancelButton={true}
+                            setDisplayObjectForm={setDisplayObjectForm}
+                            submitButton={true}
+                            cancelButtonOnClickFunction={() => setDisplayObjectForm((prev) => !prev)}
+                        />
+                    }
                 </>
             }
-        </>
+        </div>
     )
 }
 

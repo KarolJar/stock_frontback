@@ -1,12 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import clsx from "clsx";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEllipsis } from "@fortawesome/free-solid-svg-icons";
 
-import Button from "./Button";
 import HTMLLink from "./HTMLLink";
 
+import { Button } from "@orif-informatique/react-components-library";
+import "../style.css"
 /**
  * UI component to add a meatballs menu with personalized actions.
  *
@@ -22,6 +23,7 @@ const MeatballsMenu = ({
     actions,
 }) =>
 {
+    const ref = useRef(null);
     if(!actions || actions.length < 1)
     {
         console.error("MeatballsMenu must have at least one action");
@@ -30,41 +32,48 @@ const MeatballsMenu = ({
 
     const [openMeatballsMenu, setOpenMeatballsMenu] = useState(false);
 
+    //Hide the menu when user clicks elsewhere
+    useEffect(()=>{
+        function hasClickedElsewhere(eevent){
+            if(ref.current && !ref.current.contains(eevent.target)){
+                setOpenMeatballsMenu(false);
+            }
+        }
+
+        document.addEventListener('mouseup',hasClickedElsewhere);
+        return(()=>{
+            document.removeEventListener('mouseup',hasClickedElsewhere);
+        })
+    },[]);
+
     return (
-        <div className={`relative w-fit`}>
+        <div ref={ref} className={`relative w-fit`}>
             <FontAwesomeIcon
                 icon={faEllipsis}
-                size="2xl"
+                size="1xl"
                 onClick={() => setOpenMeatballsMenu(prev => !prev)}
                 className="hover:cursor-pointer"
             />
 
             {openMeatballsMenu && (
-                <div className="absolute top-8 right-0 flex flex-col min-w-max gap-2 p-2 bg-gray-300 rounded-md">
+                <div className="appearMenu rounded-md absolute top-8 right-0 flex flex-col min-w-max gap-2 p-2 bg-gray-300 rounded-md z-500 shadow-2xl">
                     {actions.map(action => (
                         <div key={action.label}>
                             {action.isLink ? (
+
                                 <HTMLLink
                                     to={action.action}
+                                    icon={action.icon}
                                     title={action.label}
                                     styleAsButton={true}
-                                >
-                                    {action.icon &&
-                                        <FontAwesomeIcon
-                                            icon={action.icon}
-                                            className={clsx(action.label && "mr-2")}
-                                        />
-                                    }
-
-                                    {action.label}
-                                </HTMLLink>
+                                />
                             ) : (
                                 <Button
                                     icon={action.icon}
                                     label={action.label}
                                     keepLabel={true}
-                                    onClickFunction={action.action}
-                                    className={"!rounded-md"}
+                                    onClick={()=>{action.action();setOpenMeatballsMenu(false);}}
+                                    className={"!rounded-md w-full"}
                                 />
                             )}
                         </div>
